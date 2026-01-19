@@ -1,22 +1,33 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject var ble = BLEManager()
+    @StateObject private var ble = BLEManager()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(ble.isConnected ? "Connected" : "Scanning / Not Connected")
-                .font(.headline)
+            HStack {
+                Circle()
+                    .fill(ble.isConnected ? Color.green : Color.gray)
+                    .frame(width: 12, height: 12)
+                Text(ble.isConnected ? "Connected" : "Not Connected")
+                    .font(.headline)
+            }
 
-            Text("Lat: \(ble.packet.lat)")
-            Text("Lng: \(ble.packet.lng)")
-            Text("Alt: \(ble.packet.alt)")
-            Text("Speed: \(ble.packet.speed)")
-            Text("Course: \(ble.packet.course)")
-            Text("Climb: \(ble.packet.climb)")
-            Text("Sats: \(ble.packet.sats)")
-            Text("HDOP: \(ble.packet.hdop)")
+            Group {
+                Text("Lat: \(ble.packet.lat, specifier: "%.6f")")
+                Text("Lng: \(ble.packet.lng, specifier: "%.6f")")
+                Text("Alt: \(ble.packet.alt, specifier: "%.1f") m")
+                Text("Speed: \(ble.packet.speed, specifier: "%.1f") m/s")
+                Text("Course: \(ble.packet.course, specifier: "%.1f")°")
+                Text("Climb: \(ble.packet.climb, specifier: "%.2f") m/s")
+                Text("Sats: \(ble.packet.sats)")
+                Text("HDOP: \(ble.packet.hdop, specifier: "%.2f")")
+            }
+            .font(.system(size: 16, weight: .regular, design: .monospaced))
+
+            Spacer()
         }
         .padding()
+        .onAppear { /* BLEManager auto-starts scanning on power on */ }
     }
 }
